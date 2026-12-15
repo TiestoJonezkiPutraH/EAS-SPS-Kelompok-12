@@ -1,15 +1,18 @@
-"""
-Analisis dataset Gas Sensor Array Under Dynamic Gas Mixtures
-Membaca langsung file ZIP (tidak perlu extract file TXT yang sangat besar).
+""" 
+Analisis dataset Gas Sensor Array Under Dynamic Gas Mixtures.
+
+Program membaca berkas ZIP secara langsung sehingga berkas data di dalamnya
+tidak perlu diekstrak secara manual. Pengolahan dilakukan secara bertahap
+(chunks) untuk mengurangi kebutuhan memori.
 
 Cara menjalankan:
-    pip install pandas numpy matplotlib
+    python -m pip install -r requirements.txt
     python analyze_dynamic_gas.py "gas+sensor+array+under+dynamic+gas+mixtures (1).zip"
 
-Output:
+Direktori keluaran:
     results_dynamic_gas/
-      csv/...
-      figures/...
+        csv/       Hasil pengolahan data dalam format CSV dan TXT.
+        figures/   Grafik hasil analisis data sensor.
 """
 from pathlib import Path
 import sys, zipfile
@@ -27,7 +30,7 @@ CSV_DIR.mkdir(parents=True, exist_ok=True)
 FIG_DIR.mkdir(parents=True, exist_ok=True)
 
 CHUNK_SIZE = 100_000
-SAMPLE_EVERY = 500  # untuk grafik; analisis statistik tetap memakai semua baris
+SAMPLE_EVERY = 500  # Pengambilan sampel untuk grafik; statistik menggunakan seluruh data.
 ALPHAS = [0.001, 0.01, 0.1]
 SENSORS = [f"S{i}" for i in range(1, 17)]
 COLS = ["time_s", "gas1_ppm", "ethylene_ppm"] + SENSORS
@@ -37,7 +40,7 @@ def clean_name(s):
 
 def process_member(zf, member):
     tag = clean_name(member)
-    print(f"\nMemproses {member} ...")
+    print(f"\nMemproses berkas: {member}")
     stats_n = 0
     sums = np.zeros(len(COLS), dtype=np.float64)
     sums2 = np.zeros(len(COLS), dtype=np.float64)
@@ -72,39 +75,39 @@ def process_member(zf, member):
                 first_time = float(chunk["time_s"].iloc[0])
             last_time = float(chunk["time_s"].iloc[-1])
 
-            # Simpan sampel untuk grafik agar file output tetap ringan.
+            # Ambil sebagian data untuk visualisasi agar ukuran berkas keluaran terkendali.
             indices = np.arange(n) + row_offset
             mask = (indices % SAMPLE_EVERY) == 0
             if mask.any():
                 sampled.append(chunk.loc[mask].copy())
 
-            # EMA dihitung pada seluruh data sensor, berkesinambungan antar-chunk.
+            # Hitung EMA untuk seluruh data sensor dan pertahankan status antarbagian data.
             x = arr[:, 3:19]
             for a in ALPHAS:
                 state = ema_state[a]
                 if state is None:
-                    # Inisialisasi EMA dari sampel pertama.
+                    # Gunakan data pertama sebagai nilai awal EMA.
                     state = x[0].copy()
                     x_for_ema = x[1:]
                 else:
                     x_for_ema = x
                 if len(x_for_ema):
-                    # pandas menjalankan perhitungan EMA secara vektorisasi.
+                    # Perhitungan EMA dilakukan menggunakan fungsi ewm dari pandas.
                     temp = pd.DataFrame(
                         np.vstack([state, x_for_ema])
                     ).ewm(alpha=a, adjust=False).mean()
                     state = temp.iloc[-1].to_numpy()
                 ema_state[a] = state
-                # Ringkasan perubahan sensor per chunk, bukan label konsentrasi.
+                # Simpan ringkasan nilai EMA pada setiap bagian data yang diproses.
                 ema_sum[a] += state
                 ema_abs_sum[a] += np.abs(state)
             ema_count += 1
             row_offset += n
             if stats_n % 1_000_000 < n:
-                print(f"  {stats_n:,} baris diproses")
+                print(f"  Jumlah data yang telah diproses: {stats_n:,} baris")
 
     if stats_n == 0:
-        print("  Tidak ada data numerik yang terbaca.")
+        print("  Tidak ditemukan data numerik yang dapat diproses.")
         return
 
     mean = sums / stats_n
@@ -119,56 +122,56 @@ def process_member(zf, member):
     plot_df = pd.concat(sampled, ignore_index=True)
     plot_df.to_csv(CSV_DIR / f"{tag}_sampled_for_plot.csv", index=False)
 
-    # Ringkasan konstanta waktu EMA (teoretis).
+    # Hitung konstanta waktu EMA secara teoretis untuk setiap nilai alpha.
     tau = pd.DataFrame({
         "alpha": ALPHAS,
         "tau_in_samples": [(1-a)/a for a in ALPHAS]
     })
     tau.to_csv(CSV_DIR / f"{tag}_ema_tau.csv", index=False)
 
-    # Konsentrasi gas terhadap waktu.
+    # Visualisasi perubahan konsentrasi gas terhadap waktu.
     plt.figure(figsize=(12, 5))
     plt.plot(plot_df.time_s, plot_df.gas1_ppm, label=COLS[1])
     plt.plot(plot_df.time_s, plot_df.ethylene_ppm, label="ethylene_ppm")
-    plt.xlabel("Time (seconds)"); plt.ylabel("Concentration (ppm)")
-    plt.title(f"Gas concentration profile - {tag}")
+    plt.xlabel("Waktu (detik)"); plt.ylabel("Konsentrasi (ppm)")
+    plt.title(f"Profil Konsentrasi Gas - {tag}")
     plt.grid(True, alpha=.3); plt.legend(); plt.tight_layout()
     plt.savefig(FIG_DIR / f"{tag}_gas_concentration.png", dpi=200)
     plt.close()
 
-    # Seluruh 16 kanal sensor pada grafik terpisah.
+    # Visualisasi respons seluruh 16 kanal sensor.
     plt.figure(figsize=(13, 7))
     for s in SENSORS:
         plt.plot(plot_df.time_s, plot_df[s], label=s, linewidth=.8)
-    plt.xlabel("Time (seconds)"); plt.ylabel("Sensor reading")
-    plt.title(f"16-channel sensor response - {tag}")
+    plt.xlabel("Waktu (detik)"); plt.ylabel("Nilai Pembacaan Sensor")
+    plt.title(f"Respons 16 Kanal Sensor - {tag}")
     plt.grid(True, alpha=.3); plt.legend(ncol=4, fontsize=8)
     plt.tight_layout()
     plt.savefig(FIG_DIR / f"{tag}_all_sensor_channels.png", dpi=200)
     plt.close()
 
-    # Perbandingan kanal sensor satu per satu dalam subplot 4x4.
+    # Tampilkan respons setiap kanal sensor dalam susunan grafik 4 x 4.
     fig, axes = plt.subplots(4, 4, figsize=(16, 10), sharex=True)
     for i, s in enumerate(SENSORS):
         ax = axes.flat[i]
         ax.plot(plot_df.time_s, plot_df[s], linewidth=.7)
         ax.set_title(s); ax.grid(True, alpha=.25)
-    fig.suptitle(f"Sensor channel detail - {tag}")
+    fig.suptitle(f"Detail Respons Setiap Kanal Sensor - {tag}")
     fig.tight_layout()
     fig.savefig(FIG_DIR / f"{tag}_sensor_detail_16panel.png", dpi=200)
     plt.close(fig)
 
-    # Distribusi pembacaan tiap sensor.
+    # Sajikan distribusi nilai pembacaan untuk setiap kanal sensor.
     plt.figure(figsize=(13, 6))
     plt.boxplot([plot_df[s].dropna().values for s in SENSORS],
                 labels=SENSORS, showfliers=False)
-    plt.xlabel("Sensor channel"); plt.ylabel("Sensor reading")
-    plt.title(f"Sensor reading distribution - {tag}")
+    plt.xlabel("Kanal Sensor"); plt.ylabel("Nilai Pembacaan Sensor")
+    plt.title(f"Distribusi Pembacaan Sensor - {tag}")
     plt.grid(True, axis="y", alpha=.3); plt.tight_layout()
     plt.savefig(FIG_DIR / f"{tag}_sensor_boxplot.png", dpi=200)
     plt.close()
 
-    # Statistik EMA terminal per alpha dan kanal sensor.
+    # Simpan nilai akhir EMA untuk setiap kombinasi alpha dan kanal sensor.
     rows = []
     for a in ALPHAS:
         for i, s in enumerate(SENSORS):
@@ -178,42 +181,42 @@ def process_member(zf, member):
             })
     pd.DataFrame(rows).to_csv(CSV_DIR / f"{tag}_ema_final_state.csv", index=False)
 
-    # Grafik alpha vs tau.
+    # Visualisasikan hubungan nilai alpha dengan konstanta waktu EMA.
     plt.figure(figsize=(7, 5))
     plt.plot(tau.alpha, tau.tau_in_samples, marker="o")
     plt.xscale("log"); plt.yscale("log")
-    plt.xlabel("EMA alpha"); plt.ylabel("Tau (samples)")
-    plt.title(f"EMA alpha vs time constant - {tag}")
+    plt.xlabel("Nilai EMA alpha"); plt.ylabel("Konstanta Waktu (sampel)")
+    plt.title(f"Hubungan Alpha dan Konstanta Waktu EMA - {tag}")
     plt.grid(True, alpha=.3); plt.tight_layout()
     plt.savefig(FIG_DIR / f"{tag}_alpha_vs_tau.png", dpi=200)
     plt.close()
 
-    # Informasi ringkas dataset.
+    # Simpan informasi ringkas mengenai data yang telah diproses.
     with open(CSV_DIR / f"{tag}_dataset_info.txt", "w", encoding="utf-8") as w:
-        w.write(f"File: {member}\nRows: {stats_n:,}\n")
-        w.write(f"Time range: {first_time} to {last_time} seconds\n")
-        w.write(f"Columns: {', '.join(COLS)}\n")
-        w.write("Sensor channels: 16\n")
-        w.write("EMA alpha values: 0.001, 0.01, 0.1\n")
-        w.write("Note: EMA tau is theoretical; this analysis does not train a gas-concentration prediction model.\n")
+        w.write(f"Berkas: {member}\nJumlah baris: {stats_n:,}\n")
+        w.write(f"Rentang waktu: {first_time} hingga {last_time} detik\n")
+        w.write(f"Kolom: {', '.join(COLS)}\n")
+        w.write("Jumlah kanal sensor: 16\n")
+        w.write("Nilai alpha EMA: 0.001, 0.01, 0.1\n")
+        w.write("Catatan: konstanta waktu EMA bersifat teoretis. Program ini tidak melakukan pelatihan model prediksi konsentrasi gas.\n")
 
-    print(f"  Selesai: {stats_n:,} baris")
-    print(f"  Output CSV : {CSV_DIR}")
-    print(f"  Output plot: {FIG_DIR}")
+    print(f"  Proses selesai. Jumlah data: {stats_n:,} baris")
+    print(f"  Direktori hasil CSV: {CSV_DIR}")
+    print(f"  Direktori grafik: {FIG_DIR}")
 
 def main():
     if not ZIP_PATH.exists():
-        raise FileNotFoundError(f"ZIP tidak ditemukan: {ZIP_PATH}")
+        raise FileNotFoundError(f"Berkas ZIP tidak ditemukan: {ZIP_PATH}")
     with zipfile.ZipFile(ZIP_PATH) as zf:
         members = [n for n in zf.namelist()
                    if n.lower().endswith((".txt", ".csv"))]
         if not members:
-            raise RuntimeError("Tidak ditemukan file TXT/CSV di dalam ZIP.")
-        print("Dataset ditemukan:", members)
+            raise RuntimeError("Berkas TXT atau CSV tidak ditemukan di dalam ZIP.")
+        print("Berkas dataset yang ditemukan:", members)
         for member in members:
             process_member(zf, member)
-    print("\nSEMUA DATASET SELESAI DIPROSES.")
-    print(f"Periksa folder: {OUT.resolve()}")
+    print("\nSeluruh berkas dataset berhasil diproses.")
+    print(f"Lokasi direktori hasil: {OUT.resolve()}")
 
 if __name__ == "__main__":
     main()
