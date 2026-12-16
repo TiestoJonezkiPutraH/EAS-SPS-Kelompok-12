@@ -1,5 +1,13 @@
 # Analisis Data Sensor Gas Dinamis
 
+## Identitas Kelompok
+
+| Nama Anggota | NRP |
+|---|---:|
+| Junian Akhas Natasaleh | 2042251004 |
+| Debora Etna Sari | 2042251024 |
+| Tiesto Jonezki Putra | 2042251100 |
+
 Repository ini berisi program analisis untuk dataset **Gas Sensor Array Under Dynamic Gas Mixtures**. Program dikembangkan menggunakan Python untuk melakukan pengolahan data, perhitungan statistik deskriptif, analisis *Exponential Moving Average* (EMA), serta visualisasi respons sensor.
 
 ## 1. Struktur Berkas
