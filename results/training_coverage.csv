@@ -1,0 +1,13 @@
+batch,gas_name,samples,min_concentration,max_concentration,median_concentration,unique_concentrations
+1,Acetaldehyde,30,10.0,300.0,125.0,15
+1,Acetone,70,25.0,500.0,200.0,14
+1,Ammonia,83,50.0,1000.0,450.0,15
+1,Ethanol,90,10.0,275.0,125.0,14
+1,Ethylene,98,10.0,275.0,100.0,14
+1,Toluene,74,5.0,75.0,40.0,15
+2,Acetaldehyde,109,50.0,250.0,150.0,6
+2,Acetone,532,12.0,300.0,200.0,12
+2,Ammonia,100,100.0,500.0,300.0,5
+2,Ethanol,164,10.0,600.0,125.0,16
+2,Ethylene,334,10.0,300.0,150.0,15
+2,Toluene,5,75.0,75.0,75.0,1

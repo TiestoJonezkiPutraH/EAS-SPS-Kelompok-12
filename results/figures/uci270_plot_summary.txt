@@ -1,0 +1,12 @@
+RINGKASAN UCI 270
+========================================
+
+Tau EMA:
+ alpha  tau_in_samples
+ 0.001      999.499917
+ 0.010       99.499162
+ 0.100        9.491222
+
+Alpha dengan tau terbesar: 0.001 (tau = 999.499917 samples)
+
+Fitur EMA paling dekat ke nilai tunak (mean_absolute terkecil): phase=fall, alpha=0.001, mean_absolute=4.943295
