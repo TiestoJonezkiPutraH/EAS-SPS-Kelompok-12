@@ -1,5 +1,11 @@
 # Analisis Data Sensor Gas Dinamis
 
+## Informasi Kelompok
+
+- **Kelompok:** 5
+- **Kelas:** 3C
+- **Dosen Pengampu:** Ahmad Radhy, S.Si., M.Si.
+
 ## Identitas Kelompok
 
 | Nama Anggota | NRP |
