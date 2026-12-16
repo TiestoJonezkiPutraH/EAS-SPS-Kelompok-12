@@ -51,6 +51,24 @@ Dataset UCI 308 memiliki dua berkas utama, yaitu `rawdata.csv.gz` untuk sinyal m
 
 **Catatan datasheet:** informasi di atas merupakan karakteristik struktur dan isi berkas dataset yang dapat diverifikasi dari data serta kode pemeriksaan di repository. Informasi tersebut tidak dimaksudkan sebagai spesifikasi pabrikan sensor. Model sensor, rentang ukur fisik, satuan keluaran sensor, dan spesifikasi kalibrasi tidak ditetapkan apabila tidak tercantum secara eksplisit pada dokumen datasheet sumber.
 
+### 2.3 Dataset Gas Sensor Array Under Dynamic Gas Mixtures
+
+Selain UCI 270 dan UCI 308, repository juga menggunakan dataset **Gas Sensor Array Under Dynamic Gas Mixtures** dalam berkas ZIP `gas+sensor+array+under+dynamic+gas+mixtures (1).zip`. Setelah diperiksa, arsip tersebut berisi dua berkas data teks:
+
+| Berkas | Campuran gas yang direkam | Kolom konsentrasi |
+|---|---|---|
+| `ethylene_CO.txt` | Karbon monoksida (CO) dan etilena (ethylene) | CO (ppm) dan ethylene (ppm) |
+| `ethylene_methane.txt` | Metana (methane) dan etilena (ethylene) | Methane (ppm) dan ethylene (ppm) |
+
+Karakteristik struktur data yang dapat diidentifikasi dari kedua berkas:
+- **Jumlah kanal sensor:** 16 kanal pembacaan pada setiap titik waktu.
+- **Variabel utama:** waktu dalam detik, konsentrasi masing-masing gas dalam ppm, dan pembacaan 16 kanal sensor.
+- **Format data:** berkas teks dengan satu baris header dan data numerik yang dipisahkan oleh spasi/whitespace.
+- **Ukuran arsip ZIP:** sekitar 369 MB; ukuran masing-masing berkas teks setelah diekstrak sekitar 640 MB.
+- **Contoh berkas:** `ethylene_CO.txt` dan `ethylene_methane.txt`.
+
+**Catatan datasheet:** informasi di atas menjelaskan susunan dan isi dataset, bukan spesifikasi perangkat keras sensor. Nama/model sensor, identitas material sensor untuk setiap kanal, satuan fisik keluaran kanal, rentang ukur, dan detail kalibrasi tidak dapat dipastikan hanya dari header dan isi dua berkas tersebut. Karena itu, spesifikasi pabrikan tidak diasumsikan.
+
 ## 3. Ruang Lingkup Pengolahan dan Analisis
 
 Program dalam direktori `src/` mencakup beberapa tahapan berikut:
