@@ -74,50 +74,55 @@ python -m pip install -r requirements.txt
 
 ## 5. Menjalankan Program
 
-Jalankan program melalui terminal atau command prompt:
+Jalankan perintah dari direktori utama repository. Pastikan pustaka pada `requirements.txt` sudah terpasang.
+
+### Pemeriksaan Dataset
+
+Untuk memeriksa dataset UCI 270:
 
 ```bash
-python analyze_dynamic_gas.py "gas+sensor+array+under+dynamic+gas+mixtures (1).zip"
+python src/inspect_dataset.py
 ```
 
-Apabila nama atau lokasi berkas dataset berbeda, sesuaikan argumen dengan lokasi berkas ZIP yang digunakan.
+Untuk memeriksa dataset UCI 308:
 
-## 6. Keluaran Program
-
-Setelah proses analisis selesai, program akan membuat direktori `results_dynamic_gas/` yang terdiri atas dua subdirektori berikut.
-
-### 6.1 Direktori `csv/`
-
-Direktori ini berisi hasil pengolahan data dalam format CSV dan TXT, meliputi:
-
-- Statistik deskriptif setiap variabel, berupa jumlah data, nilai rata-rata, standar deviasi, nilai minimum, dan nilai maksimum.
-- Data sampel yang digunakan untuk menyusun grafik.
-- Perhitungan konstanta waktu teoretis EMA untuk setiap nilai `alpha`.
-- Nilai akhir EMA pada masing-masing kanal sensor.
-- Informasi ringkas mengenai dataset yang diproses.
-
-### 6.2 Direktori `figures/`
-
-Direktori ini berisi visualisasi hasil analisis, meliputi:
-
-- Profil konsentrasi gas terhadap waktu.
-- Respons gabungan 16 kanal sensor terhadap waktu.
-- Visualisasi terpisah untuk setiap kanal sensor dalam susunan 4 × 4.
-- Distribusi nilai pembacaan pada setiap kanal sensor menggunakan boxplot.
-- Hubungan antara nilai `alpha` dan konstanta waktu EMA.
-
-## 7. Metode Analisis EMA
-
-Program menghitung EMA menggunakan tiga nilai parameter `alpha`, yaitu 0,001; 0,01; dan 0,1. Perhitungan dilakukan pada seluruh data sensor dan dipertahankan secara berkelanjutan ketika data dibaca dalam beberapa bagian (*chunks*).
-
-Nilai konstanta waktu teoretis dihitung menggunakan persamaan:
-
-```
-tau = (1 - alpha) / alpha
+```bash
+python src/inspect_uci308.py
+python src/inspect_uci308_features.py
 ```
 
-Nilai `alpha` yang lebih kecil menghasilkan pemulusan yang lebih kuat dan respons yang lebih lambat terhadap perubahan data. Sebaliknya, nilai `alpha` yang lebih besar membuat EMA lebih responsif terhadap perubahan pembacaan sensor.
+### Analisis
 
-## 8. Batasan Analisis
+Program analisis dijalankan sesuai kebutuhan tahapan yang ingin dilakukan. Beberapa berkas utama yang tersedia di direktori `src/` antara lain:
 
-Program ini berfokus pada analisis statistik deskriptif, perhitungan EMA, dan visualisasi data sensor. Program belum mencakup pelatihan maupun evaluasi model pembelajaran mesin untuk memprediksi konsentrasi gas. Oleh karena itu, keluaran EMA yang disimpan merupakan nilai akhir hasil pemulusan pada setiap kanal sensor, bukan hasil prediksi konsentrasi gas.
+- `analyze_ema.py` dan `compare_ema.py`: analisis serta perbandingan EMA.
+- `analyze_features.py`: analisis fitur sensor.
+- `analyze_steady_state.py`: analisis kondisi steady-state.
+- `prepare_power_law.py` dan `audit_power_law.py`: persiapan serta audit data untuk analisis power law.
+- `analyze_uci308_dft.py`: analisis frekuensi sinyal UCI 308 menggunakan DFT.
+- `plot_uci270_results.py`: visualisasi hasil UCI 270.
+
+Contoh menjalankan salah satu program:
+
+```bash
+python src/analyze_ema.py
+```
+
+## 6. Hasil Pengolahan
+
+Hasil analisis disimpan pada direktori `results/`. Berkas keluaran yang tersedia mencakup:
+
+- Tabel statistik dan ringkasan dataset.
+- Hasil perhitungan EMA dan perbandingan nilai `alpha`.
+- Hasil analisis fitur dan kondisi steady-state.
+- Hasil audit serta persiapan data untuk analisis power law.
+- Hasil analisis spektrum DFT untuk dataset UCI 308.
+- Grafik dan visualisasi hasil pengolahan pada subdirektori `results/figures/`.
+
+Nama berkas keluaran mengikuti tahapan analisis yang dijalankan.
+
+## 7. Catatan
+
+- Dataset UCI 270 dan UCI 308 sudah tersedia pada direktori `data/` repository.
+- Jalankan program dari direktori utama repository agar lokasi data dan hasil dapat ditemukan sesuai konfigurasi path pada kode.
+- Informasi jumlah data, sensor, fitur, dan sampling rate pada README ini merujuk pada hasil pemeriksaan struktur dataset dan konfigurasi program. Informasi tersebut bukan pengganti spesifikasi pabrikan sensor.
