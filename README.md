@@ -10,35 +10,59 @@
 
 Repository ini berisi program analisis untuk dataset **Gas Sensor Array Under Dynamic Gas Mixtures**. Program dikembangkan menggunakan Python untuk melakukan pengolahan data, perhitungan statistik deskriptif, analisis *Exponential Moving Average* (EMA), serta visualisasi respons sensor.
 
-## 1. Struktur Berkas
+## 1. Struktur Repository
 
-| Berkas | Deskripsi |
+| Direktori/Berkas | Deskripsi |
 |---|---|
-| `analyze_dynamic_gas.py` | Program utama untuk membaca dan menganalisis data sensor, menghitung statistik deskriptif dan EMA, serta menghasilkan visualisasi. |
-| `requirements.txt` | Daftar pustaka Python yang diperlukan untuk menjalankan program. |
+| `data/uci270/` | Dataset UCI 270 yang terdiri atas 10 berkas batch (`batch1.dat`–`batch10.dat`). |
+| `data/uci308/` | Dataset UCI 308 yang berisi data sinyal mentah (`rawdata.csv.gz`) dan data fitur (`features.csv`). |
+| `src/` | Kumpulan program Python untuk pemeriksaan dataset, analisis EMA, analisis fitur, analisis steady-state, audit data, persiapan data, visualisasi, dan analisis DFT. |
+| `results/` | Hasil pengolahan berupa CSV, ringkasan, audit, serta grafik. |
+| `analyze_dynamic_gas.py` | Program analisis dataset gas dinamis yang digunakan pada pengerjaan sebelumnya. |
+| `requirements.txt` | Daftar pustaka Python yang diperlukan. |
 
-## 2. Dataset
+## 2. Dataset dan Informasi Datasheet
 
-Dataset disimpan dalam format ZIP dan dibaca secara langsung oleh program. Dengan demikian, pengguna tidak perlu mengekstrak berkas data berukuran besar secara manual.
+Repository ini menggunakan dua dataset, yaitu **UCI 270** dan **UCI 308**. Berkas dataset telah tersedia di dalam direktori `data/` pada repository.
 
-Berkas dataset yang digunakan pada konfigurasi awal program adalah:
+### 2.1 Dataset UCI 270
 
-`gas+sensor+array+under+dynamic+gas+mixtures (1).zip`
+Dataset UCI 270 tersusun atas 10 batch data dengan format `.dat`. Berdasarkan pemeriksaan struktur berkas menggunakan program `src/inspect_dataset.py`, setiap baris data memuat label gas, konsentrasi, dan 128 fitur sensor.
 
-**Catatan:** Berkas dataset tidak disertakan dalam repository karena ukurannya sekitar 369 MB, sedangkan batas ukuran satu berkas pada GitHub untuk unggahan biasa adalah 100 MB. Letakkan berkas ZIP pada direktori kerja program atau masukkan lokasi berkas sebagai argumen saat menjalankan program.
+Informasi yang teridentifikasi:
+- **Jumlah batch:** 10 batch.
+- **Jumlah sampel:** 13.910 baris.
+- **Jumlah fitur:** 128 fitur pada setiap sampel.
+- **Label gas:** Ethanol, Ethylene, Ammonia, Acetaldehyde, Acetone, dan Toluene.
+- **Informasi konsentrasi:** disimpan bersama label pada setiap baris data.
 
-## 3. Informasi Datasheet Dataset
+### 2.2 Dataset UCI 308
 
-Berdasarkan dokumentasi dataset **Gas Sensor Array Under Dynamic Gas Mixtures**, data yang dianalisis mencakup campuran gas karbon monoksida (CO) dan etilena (ethylene). Salah satu berkas data yang menjadi acuan adalah `ethylene_CO.txt`, dengan pembacaan dari **16 kanal sensor**.
+Dataset UCI 308 memiliki dua berkas utama, yaitu `rawdata.csv.gz` untuk sinyal mentah dan `features.csv` untuk fitur hasil ekstraksi. Berdasarkan pemeriksaan berkas dengan program `src/inspect_uci308.py` dan `src/inspect_uci308_features.py`, karakteristik datanya adalah:
 
-Informasi yang dapat diidentifikasi dari dataset:
+- **Jumlah sensor:** 16 sensor.
+- **Jumlah eksperimen/sampel:** 58.
+- **Data sinyal mentah:** 928 baris pengukuran dengan 7.500 titik sinyal (`dR_t1`–`dR_t7500`) pada setiap baris.
+- **Sampling rate:** 25 Hz, sesuai parameter yang digunakan pada program pemeriksaan.
+- **Berkas fitur:** 58 baris dan 439 kolom, termasuk metadata serta fitur sensor.
+- **Fitur sensor:** 416 fitur yang tersusun dari 16 sensor, 13 siklus, dan dua jenis fitur (`Alf` dan `Ahf`).
+- **Gas/kondisi yang tercatat:** air, ethanol, acetone, dan campuran gas.
+- **Metadata pengukuran:** antara lain batch, konsentrasi acetone (`ace_conc`), konsentrasi ethanol (`eth_conc`), gas, dan label eksperimen.
 
-- **Jenis data:** respons array sensor gas terhadap campuran gas dinamis.
-- **Gas yang dianalisis:** karbon monoksida (CO) dan etilena (ethylene).
-- **Jumlah kanal sensor:** 16 kanal.
-- **Berkas data acuan:** `ethylene_CO.txt`.
+**Catatan datasheet:** informasi di atas merupakan karakteristik struktur dan isi berkas dataset yang dapat diverifikasi dari data serta kode pemeriksaan di repository. Informasi tersebut tidak dimaksudkan sebagai spesifikasi pabrikan sensor. Model sensor, rentang ukur fisik, satuan keluaran sensor, dan spesifikasi kalibrasi tidak ditetapkan apabila tidak tercantum secara eksplisit pada dokumen datasheet sumber.
 
-**Catatan datasheet:** nama/model perangkat sensor, satuan fisik masing-masing kanal, dan spesifikasi kalibrasi tidak dinyatakan secara pasti pada informasi berkas dataset yang tersedia. Oleh karena itu, README ini tidak menetapkan nilai atau spesifikasi perangkat yang belum terverifikasi.
+## 3. Ruang Lingkup Pengolahan dan Analisis
+
+Program dalam direktori `src/` mencakup beberapa tahapan berikut:
+
+- Pemeriksaan struktur, kelengkapan, distribusi label, batch, dan kualitas dataset.
+- Analisis *Exponential Moving Average* (EMA) dengan beberapa nilai `alpha`.
+- Analisis dan perbandingan fitur sensor.
+- Analisis kondisi steady-state.
+- Audit ketersediaan data dan cakupan data untuk pelatihan.
+- Persiapan data konsentrasi untuk analisis *power law*.
+- Analisis sinyal UCI 308 menggunakan *Discrete Fourier Transform* (DFT).
+- Pembuatan tabel CSV, ringkasan hasil, dan visualisasi.
 
 ## 4. Persiapan Lingkungan
 
