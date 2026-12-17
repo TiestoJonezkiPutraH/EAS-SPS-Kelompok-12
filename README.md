@@ -180,3 +180,10 @@ Nama berkas keluaran mengikuti tahapan analisis yang dijalankan.
 - Dataset UCI 270, UCI 308, dan UCI 322 digunakan dalam repository. Arsip sumber UCI 322 dapat disimpan secara lokal karena ukurannya besar.
 - Jalankan program dari direktori utama repository agar lokasi data dan hasil dapat ditemukan sesuai konfigurasi path pada kode.
 - Informasi jumlah data, sensor, fitur, dan sampling rate pada README ini merujuk pada hasil pemeriksaan struktur dataset dan konfigurasi program. Informasi tersebut bukan pengganti spesifikasi pabrikan sensor.
+
+
+## 8. Pengembangan Tambahan: System Identification + PINN pada UCI 322
+
+Sebagai pengembangan terpisah dari analisis gas sensor yang sudah ada, repository ini juga menyediakan baseline **System Identification dan Physics-Informed Neural Network (PINN)** pada folder [`UCI322_SystemID_PINN/`](UCI322_SystemID_PINN/). Folder ini berisi preprocessing, estimasi parameter model dinamis orde satu, pelatihan PINN, evaluasi prediksi, serta panduan laporan.
+
+Dataset mentah tidak disimpan ulang di folder tambahan karena ukuran file UCI 322 besar. Ikuti instruksi pada README folder tersebut untuk menyiapkan dataset dan menjalankan pipeline. Kode PINN juga memuat konversi turunan dari waktu terstandardisasi ke satuan waktu fisik. Hasil eksperimen tetap harus diperoleh dengan menjalankan kode pada dataset asli; folder ini tidak menyatakan hasil pelatihan telah tervalidasi.
