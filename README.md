@@ -2,7 +2,7 @@
 
 ## Informasi Kelompok
 
-- **Kelompok:** 5
+- **Kelompok:** 12
 - **Kelas:** 3C
 - **Dosen Pengampu:** Ahmad Radhy, S.Si., M.Si.
 
