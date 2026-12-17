@@ -75,6 +75,35 @@ Karakteristik struktur data yang dapat diidentifikasi dari kedua berkas:
 
 **Catatan datasheet:** informasi di atas menjelaskan susunan dan isi dataset, bukan spesifikasi perangkat keras sensor. Nama/model sensor, identitas material sensor untuk setiap kanal, satuan fisik keluaran kanal, rentang ukur, dan detail kalibrasi tidak dapat dipastikan hanya dari header dan isi dua berkas tersebut. Karena itu, spesifikasi pabrikan tidak diasumsikan.
 
+### 2.4 Preprocessing Dataset UCI 322
+
+Dataset UCI 322 diproses terlebih dahulu menggunakan Python sebelum hasilnya digunakan pada tahap pengolahan lanjutan dengan Rust. Berkas sumber menggunakan satu baris deskripsi di bagian awal, kemudian diikuti baris pengukuran dengan 19 nilai numerik yang dipisahkan whitespace: waktu, dua konsentrasi gas, dan 16 kanal sensor.
+
+Program preprocessing tersedia pada `scripts/preprocess_uci322.py`. Program membaca arsip ZIP secara streaming (tanpa memuat seluruh dataset ke RAM), memvalidasi jumlah kolom dan nilai numerik, lalu membagi data valid menjadi beberapa CSV dengan ukuran bagian yang dapat ditentukan. Baris yang malformed, tidak lengkap, atau memiliki nilai non-numerik dilewati dan dihitung dalam manifest.
+
+**Catatan:** preprocessing awal ini tidak menghapus outlier, tidak melakukan normalisasi, filtering, atau resampling. Seluruh pengukuran numerik yang valid dipertahankan agar transformasi lanjutan dapat ditentukan dan didokumentasikan pada tahap analisis berikutnya.
+
+Jalankan dari direktori utama repository:
+
+```bash
+python scripts/preprocess_uci322.py --input "gas+sensor+array+under+dynamic+gas+mixtures.zip" --output data/uci322_preprocessed --chunk-rows 100000
+```
+
+Struktur keluaran:
+
+```text
+data/uci322_preprocessed/
+├── ethylene_CO/
+│   ├── ethylene_CO_part_001.csv
+│   └── ...
+├── ethylene_methane/
+│   ├── ethylene_methane_part_001.csv
+│   └── ...
+└── preprocessing_manifest.json
+```
+
+Setiap CSV memiliki header yang konsisten: `time_seconds`, kolom konsentrasi gas, dan `sensor_01` sampai `sensor_16`. File CSV hasil preprocessing disiapkan sebagai input untuk tahap Rust. Karena ukuran total hasil pecahan dapat sangat besar, file hasil generasi tidak dimasukkan ke GitHub; program, instruksi, dan manifest hasil eksekusi dapat disimpan di repository, sedangkan dataset dan hasil CSV dikelola secara lokal atau melalui penyimpanan data khusus.
+
 ## 3. Ruang Lingkup Pengolahan dan Analisis
 
 Program dalam direktori `src/` mencakup beberapa tahapan berikut:
