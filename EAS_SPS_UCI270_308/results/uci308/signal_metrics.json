@@ -1,0 +1,20 @@
+{
+  "exp": 102,
+  "label": "eth-1",
+  "fs_hz": 25,
+  "df_hz": 0.007692307692307693,
+  "fb_hz": 0.07692307692307693,
+  "filter_pad_samples": 600,
+  "cycle_period_s": 13.0,
+  "feature_count": 208,
+  "dft_max_abs_error_numpy_fft": 3.941291737419306e-15,
+  "lp_max_error_scipy": 1.1029399615836155e-11,
+  "hp_max_error_scipy": 2.2627733020641472e-14,
+  "fir_max_error_scipy": 2.7755575615628914e-17,
+  "decimation_max_error_scipy": 3.9968028886505635e-15,
+  "fir_max_stopband_db_above_2_5hz": -56.47112330595895,
+  "Alf_rmse": 0.15159260729416657,
+  "Alf_mae": 0.08999113839983935,
+  "Ahf_rmse": 0.007215784926763755,
+  "Ahf_mae": 0.004386169461402659
+}

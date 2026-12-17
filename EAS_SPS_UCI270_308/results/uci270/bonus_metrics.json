@@ -1,0 +1,20 @@
+{
+  "n_total": 13910,
+  "n_train": 1689,
+  "n_heldout": 12221,
+  "routing_accuracy": 0.4378528761967106,
+  "batches_improved": [
+    9,
+    10
+  ],
+  "batches_worsened": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "rmse_definition": "RMSE ppmv / mean actual concentration within group",
+  "label_protocol": "Batch 1-2 only. Classifier predicts gas for later batches; no true gas/concentration used until evaluation."
+}
