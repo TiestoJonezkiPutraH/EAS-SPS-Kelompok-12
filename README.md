@@ -14,7 +14,7 @@
 | Debora Etna Sari | 2042251024 |
 | Tiesto Jonezki Putra Hitipeuw | 2042251100 |
 
-Repository ini berisi program analisis untuk dataset **Gas Sensor Array Under Dynamic Gas Mixtures**. Program dikembangkan menggunakan Python untuk melakukan pengolahan data, perhitungan statistik deskriptif, analisis *Exponential Moving Average* (EMA), serta visualisasi respons sensor.
+Repository ini berisi program analisis untuk tiga dataset, yaitu **UCI 270**, **UCI 308**, dan **UCI 322 (Gas Sensor Array Under Dynamic Gas Mixtures)**. Program dikembangkan menggunakan Python untuk melakukan pengolahan data, perhitungan statistik deskriptif, analisis *Exponential Moving Average* (EMA), serta visualisasi respons sensor.
 
 ## 1. Struktur Repository
 
@@ -22,6 +22,7 @@ Repository ini berisi program analisis untuk dataset **Gas Sensor Array Under Dy
 |---|---|
 | `data/uci270/` | Dataset UCI 270 yang terdiri atas 10 berkas batch (`batch1.dat`–`batch10.dat`). |
 | `data/uci308/` | Dataset UCI 308 yang berisi data sinyal mentah (`rawdata.csv.gz`) dan data fitur (`features.csv`). |
+| `data/uci322/` atau arsip ZIP sumber | Dataset UCI 322, yaitu Gas Sensor Array Under Dynamic Gas Mixtures. |
 | `src/` | Kumpulan program Python untuk pemeriksaan dataset, analisis EMA, analisis fitur, analisis steady-state, audit data, persiapan data, visualisasi, dan analisis DFT. |
 | `results/` | Hasil pengolahan berupa CSV, ringkasan, audit, serta grafik. |
 | `analyze_dynamic_gas.py` | Program analisis dataset gas dinamis yang digunakan pada pengerjaan sebelumnya. |
@@ -29,7 +30,7 @@ Repository ini berisi program analisis untuk dataset **Gas Sensor Array Under Dy
 
 ## 2. Dataset dan Informasi Datasheet
 
-Repository ini menggunakan dua dataset, yaitu **UCI 270** dan **UCI 308**. Berkas dataset telah tersedia di dalam direktori `data/` pada repository.
+Repository ini menggunakan tiga dataset, yaitu **UCI 270**, **UCI 308**, dan **UCI 322**. Dataset UCI 322 merupakan dataset Gas Sensor Array Under Dynamic Gas Mixtures.
 
 ### 2.1 Dataset UCI 270
 
@@ -57,9 +58,9 @@ Dataset UCI 308 memiliki dua berkas utama, yaitu `rawdata.csv.gz` untuk sinyal m
 
 **Catatan datasheet:** informasi di atas merupakan karakteristik struktur dan isi berkas dataset yang dapat diverifikasi dari data serta kode pemeriksaan di repository. Informasi tersebut tidak dimaksudkan sebagai spesifikasi pabrikan sensor. Model sensor, rentang ukur fisik, satuan keluaran sensor, dan spesifikasi kalibrasi tidak ditetapkan apabila tidak tercantum secara eksplisit pada dokumen datasheet sumber.
 
-### 2.3 Dataset Gas Sensor Array Under Dynamic Gas Mixtures
+### 2.3 Dataset UCI 322 — Gas Sensor Array Under Dynamic Gas Mixtures
 
-Selain UCI 270 dan UCI 308, repository juga menggunakan dataset **Gas Sensor Array Under Dynamic Gas Mixtures** dalam berkas ZIP `gas+sensor+array+under+dynamic+gas+mixtures (1).zip`. Setelah diperiksa, arsip tersebut berisi dua berkas data teks:
+Dataset **UCI 322 (Gas Sensor Array Under Dynamic Gas Mixtures)** disediakan dalam berkas ZIP `gas+sensor+array+under+dynamic+gas+mixtures (1).zip`. Setelah diperiksa, arsip tersebut berisi dua berkas data teks:
 
 | Berkas | Campuran gas yang direkam | Kolom konsentrasi |
 |---|---|---|
@@ -176,6 +177,6 @@ Nama berkas keluaran mengikuti tahapan analisis yang dijalankan.
 
 ## 7. Catatan
 
-- Dataset UCI 270 dan UCI 308 sudah tersedia pada direktori `data/` repository.
+- Dataset UCI 270, UCI 308, dan UCI 322 digunakan dalam repository. Arsip sumber UCI 322 dapat disimpan secara lokal karena ukurannya besar.
 - Jalankan program dari direktori utama repository agar lokasi data dan hasil dapat ditemukan sesuai konfigurasi path pada kode.
 - Informasi jumlah data, sensor, fitur, dan sampling rate pada README ini merujuk pada hasil pemeriksaan struktur dataset dan konfigurasi program. Informasi tersebut bukan pengganti spesifikasi pabrikan sensor.
