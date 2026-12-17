@@ -86,7 +86,7 @@ Program preprocessing tersedia pada `scripts/preprocess_uci322.py`. Program memb
 Jalankan dari direktori utama repository:
 
 ```bash
-python scripts/preprocess_uci322.py --input "gas+sensor+array+under+dynamic+gas+mixtures.zip" --output data/uci322_preprocessed --chunk-rows 100000
+python scripts/preprocess_uci322.py --input "gas+sensor+array+under+dynamic+gas+mixtures (1).zip" --output data/uci322_preprocessed --chunk-rows 100000
 ```
 
 Struktur keluaran:
